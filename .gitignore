@@ -1,0 +1,9 @@
+node_modules/
+dist/
+data/
+sync-repo/
+*.db
+*.db-shm
+*.db-wal
+.env
+claudsync.config.json
