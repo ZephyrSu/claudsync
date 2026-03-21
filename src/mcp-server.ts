@@ -95,9 +95,9 @@ export async function startMcpServer(): Promise<void> {
   // ─── Tool 實作 ───────────────────────────────────────────────────────────────
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { name, arguments: args } = request.params;
-    const db = getDb();
 
     try {
+      const db = getDb();
       switch (name) {
         case 'search_conversations': {
           const { query, project, limit = 10 } = args as {
