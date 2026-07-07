@@ -1,0 +1,227 @@
+<title>案件查檢表 心智圖（橫式）</title>
+<style>
+  :root{
+    --paper:#F1F3F2; --card:#FCFCFB; --ink:#1B2530; --ink-soft:#4A555F; --muted:#7C858C;
+    --line:#D8DCDB; --accent:#1F5D6C; --accent-ink:#16454F;
+    --font-sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    --font-serif:"Noto Serif TC","Songti TC","SimSun",serif;
+    --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --paper:#111518; --card:#1A1F23; --ink:#E7EAEB; --ink-soft:#AEB6BB; --muted:#828B91;
+    --line:#2B3238; --accent:#5FB3C4; --accent-ink:#9AD6E2;
+  }}
+  :root[data-theme="dark"]{
+    --paper:#111518; --card:#1A1F23; --ink:#E7EAEB; --ink-soft:#AEB6BB; --muted:#828B91;
+    --line:#2B3238; --accent:#5FB3C4; --accent-ink:#9AD6E2;
+  }
+  :root[data-theme="light"]{
+    --paper:#F1F3F2; --card:#FCFCFB; --ink:#1B2530; --ink-soft:#4A555F; --muted:#7C858C;
+    --line:#D8DCDB; --accent:#1F5D6C; --accent-ink:#16454F;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--paper); color:var(--ink); font-family:var(--font-sans); margin:0; line-height:1.5;}
+  .wrap{max-width:1180px; margin:0 auto; padding:30px 20px 70px;}
+  .kicker{font-family:var(--font-mono); font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); margin:0 0 8px;}
+  h1{font-family:var(--font-serif); font-size:clamp(22px,3.4vw,30px); margin:0 0 6px; line-height:1.25; text-wrap:balance;}
+  .lead{color:var(--ink-soft); font-size:14px; margin:0 0 16px; max-width:60ch;}
+  .catlegend{display:flex; flex-wrap:wrap; gap:7px 12px; margin:0 0 10px; font-size:12px; color:var(--ink-soft);}
+  .catlegend span{display:inline-flex; align-items:center; gap:6px; white-space:nowrap;}
+  .catlegend i{width:11px; height:11px; border-radius:3px; display:inline-block;}
+  .hint{font-size:11.5px; color:var(--muted); margin:0 0 16px;}
+
+  .mapscroll{overflow-x:auto; overflow-y:hidden; padding-bottom:6px;}
+  .map{position:relative; margin:0 auto; opacity:0; transition:opacity .35s ease;}
+  .map.ready{opacity:1;}
+  .map svg.links{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible;}
+  .node{position:absolute; z-index:2;}
+  .root{background:var(--accent); color:#fff; border-radius:14px; padding:14px 16px; text-align:center;
+    box-shadow:0 6px 20px rgba(0,0,0,.14);}
+  .root .rt{font-family:var(--font-serif); font-weight:700; font-size:15.5px; line-height:1.32;}
+  .root .rs{font-family:var(--font-mono); font-size:11px; opacity:.85; margin-top:4px; letter-spacing:.04em;}
+  .cat{background:var(--card); border:1px solid var(--line); border-left:5px solid var(--h);
+    border-radius:9px; padding:9px 13px; box-shadow:0 2px 8px rgba(0,0,0,.05);}
+  .cat.left{border-left:1px solid var(--line); border-right:5px solid var(--h); text-align:right;}
+  .cat .ct{font-family:var(--font-serif); font-weight:700; font-size:14px; color:var(--ink); line-height:1.3;}
+  .cat .cc{font-family:var(--font-mono); font-size:10.5px; color:var(--h); font-weight:700; margin-top:2px;}
+  .leaf{background:var(--card); border:1px solid var(--line); border-radius:8px;
+    padding:6px 11px; display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink);}
+  .leaf.left{flex-direction:row-reverse; text-align:right;}
+  .leaf .dot{width:7px; height:7px; border-radius:50%; background:var(--h); flex:0 0 auto;}
+  .leaf .ln{font-family:var(--font-mono); font-size:10.5px; color:var(--muted); flex:0 0 auto; min-width:16px; text-align:right;}
+  .leaf .lt{flex:1 1 auto;}
+  .leaf.left .lt{text-align:right;}
+
+  /* stacked (narrow) fallback */
+  .map.stacked{opacity:1; width:auto !important; height:auto !important;}
+  .map.stacked svg.links{display:none;}
+  .map.stacked .node{position:static !important; z-index:auto;}
+  .map.stacked .root{display:inline-block; margin:0 0 16px; text-align:left;}
+  .map.stacked .cat{margin:16px 0 8px; width:100% !important; text-align:left; border-left:5px solid var(--h); border-right:1px solid var(--line);}
+  .map.stacked .leaf{margin:6px 0 6px 22px; width:auto !important; flex-direction:row; text-align:left;}
+
+  .foot{color:var(--muted); font-size:12px; margin-top:24px; line-height:1.6;}
+</style>
+<div class="wrap">
+  <p class="kicker">Due-Diligence Checklist · Horizontal Mind Map</p>
+  <h1>土地案件・純透天厝　案件查檢　心智圖</h1>
+  <p class="lead">主題置中,39 項查檢項目依性質分為 9 大類,向左右兩側展開。節點前編號對應 Excel／對照表(P.1:1–30、P.2:31–39)。</p>
+  <div class="catlegend" id="legend"></div>
+  <p class="hint" id="hint">＊左右兩側平衡配置。畫面較窄時可左右捲動;過窄則自動改為大綱模式。</p>
+  <div class="mapscroll"><div class="map" id="map"></div></div>
+  <p class="foot">分類為便於記憶與教學之整理,實務查檢仍以逐項清單為準。</p>
+</div>
+<script>
+// side: 'R' or 'L'
+const CATS = [
+  {name:"產權與基本資料", side:'R', hue:"#2E8B9E", items:[
+    [3,"是否檢附土地版標書"],[6,"共有土地優購權"],[24,"土地參考資訊"]]},
+  {name:"建物合法性", side:'R', hue:"#5A6FC0", items:[
+    [1,"建物單層面積 > 坐落土地合計"],[2,"是否有拆除重建過"],[9,"法定空地"],
+    [13,"未登記建物"],[14,"屋齡≧20年加小k"],[15,"共照"],[16,"是否申請過建照/使照"]]},
+  {name:"使用分區與開發管制", side:'R', hue:"#4E9E6A", items:[
+    [4,"是否判斷商鋪"],[5,"確認是否有開發限制"],[10,"農地/耕地/農舍"],
+    [18,"容積移轉"],[22,"是否為不得住"]]},
+  {name:"保育與特定保護區", side:'R', hue:"#6AA83E", items:[
+    [30,"保安林"],[34,"國家公園(景觀/生態/史蹟)"]]},
+  {name:"綜合查詢／內部作業", side:'R', hue:"#8A6EC0", items:[
+    [23,"新北市禁限建查詢表"],[39,"環境敏感地區"]]},
+  {name:"基地與通行", side:'L', hue:"#C08A2E", items:[
+    [7,"本身畸零地"],[8,"鄰地為畸零地"],[11,"土地內有巷道"],[12,"門前道路通行權"]]},
+  {name:"地質與坡地災害", side:'L', hue:"#C0764E", items:[
+    [17,"山限區(台北市)"],[20,"土壤液化區"],[21,"地質敏感區"],
+    [31,"特定水土保持區"],[32,"山坡地"],[33,"土石流潛勢溪流"]]},
+  {name:"水域與水源保護", side:'L', hue:"#3E86C8", items:[
+    [25,"河川區"],[26,"排水設施"],[27,"水道治理"],
+    [28,"自來水水質水量保護區"],[29,"飲用水水源水質保護區"]]},
+  {name:"公共建設・軍事禁限建", side:'L', hue:"#C05470", items:[
+    [19,"航高限制"],[35,"捷運沿線禁限建"],[36,"高鐵兩側限建"],
+    [37,"特殊禁限建地區"],[38,"軍事禁限建"]]},
+];
+
+const map = document.getElementById('map');
+const lg = document.getElementById('legend');
+CATS.forEach(c=>{
+  const s=document.createElement('span');
+  s.innerHTML=`<i style="background:${c.hue}"></i>${c.name} <b style="color:${c.hue};font-family:var(--font-mono)">${c.items.length}</b>`;
+  lg.appendChild(s);
+});
+
+// build nodes; keep a stable DOM order (root, then cats in declared order) for stacked fallback
+const root=document.createElement('div');
+root.className='node root';
+root.innerHTML=`<div class="rt">土地案件・純透天厝<br>案件查檢</div><div class="rs">39 項 · 9 大類</div>`;
+map.appendChild(root);
+
+CATS.forEach((c)=>{
+  const ce=document.createElement('div');
+  ce.className='node cat'+(c.side==='L'?' left':''); ce.style.setProperty('--h',c.hue);
+  ce.innerHTML=`<div class="ct">${c.name}</div><div class="cc">${c.items.length} 項</div>`;
+  map.appendChild(ce); c._cat=ce;
+  c._leaves=c.items.map(([n,t])=>{
+    const le=document.createElement('div');
+    le.className='node leaf'+(c.side==='L'?' left':''); le.style.setProperty('--h',c.hue);
+    le.innerHTML=`<span class="dot"></span><span class="ln">${n}</span><span class="lt">${t}</span>`;
+    map.appendChild(le); return le;
+  });
+});
+
+const svgNS="http://www.w3.org/2000/svg";
+let svg=null;
+
+function stackSide(cats, leafX, leafW, catX, catW, leafGap, catGap, yStart){
+  // place leaves + center categories; return {height, cats:[{cy, leafCys:[]}]}
+  let y=yStart; const info=[];
+  cats.forEach(c=>{
+    c._leaves.forEach(le=>{ le.style.left=leafX+'px'; le.style.width=leafW+'px'; });
+    c._cat.style.left=catX+'px'; c._cat.style.width=catW+'px';
+    let first=y, cys=[];
+    c._leaves.forEach(le=>{ le.style.top=y+'px'; const h=le.offsetHeight; cys.push(y+h/2); y+=h+leafGap; });
+    let last=y-leafGap;
+    info.push({c, cy:(first+last)/2, cys, first, last});
+    y=last+catGap;
+  });
+  return {height:y-catGap, info};
+}
+
+function layout(){
+  const avail = map.parentElement.clientWidth;
+  const stacked = avail < 880;
+  map.classList.toggle('stacked', stacked);
+  if(svg){ svg.remove(); svg=null; }
+  if(stacked){ map.style.width='auto'; map.style.height='auto'; map.classList.add('ready'); return; }
+
+  const PAD=12, ROOTW=190, CATW=172, gLC=16, gCR=48, leafGap=9, catGap=22;
+  // leaf width: split remaining width across the two leaf columns
+  let leafW = Math.floor((avail - 2*PAD - 2*CATW - ROOTW - 2*gCR - 2*gLC)/2);
+  leafW = Math.max(158, Math.min(300, leafW));
+  const totalW = 2*PAD + 2*leafW + 2*CATW + ROOTW + 2*gCR + 2*gLC;
+
+  const leafX_l = PAD;
+  const catX_l  = leafX_l + leafW + gLC;
+  const rootX   = catX_l + CATW + gCR;
+  const catX_r  = rootX + ROOTW + gCR;
+  const leafX_r = catX_r + CATW + gLC;
+
+  const rightCats = CATS.filter(c=>c.side==='R');
+  const leftCats  = CATS.filter(c=>c.side==='L');
+
+  // measure natural heights of each side (temp yStart=0)
+  const R0 = stackSide(rightCats, leafX_r, leafW, catX_r, CATW, leafGap, catGap, 0);
+  const L0 = stackSide(leftCats,  leafX_l, leafW, catX_l, CATW, leafGap, catGap, 0);
+  const overallH = Math.max(R0.height, L0.height);
+
+  // re-stack centered on each side
+  const R = stackSide(rightCats, leafX_r, leafW, catX_r, CATW, leafGap, catGap, PAD+(overallH-R0.height)/2);
+  const L = stackSide(leftCats,  leafX_l, leafW, catX_l, CATW, leafGap, catGap, PAD+(overallH-L0.height)/2);
+
+  // position category nodes centered on their leaf group
+  function placeCats(res){
+    res.info.forEach(o=>{
+      const h=o.c._cat.offsetHeight;
+      let top=o.cy-h/2; top=Math.max(PAD, Math.min(top, PAD+overallH-h));
+      o.c._cat.style.top=top+'px'; o.nodeCy=top+h/2;
+    });
+  }
+  placeCats(R); placeCats(L);
+
+  const rh=root.offsetHeight;
+  const rootCy=PAD+overallH/2;
+  root.style.left=rootX+'px'; root.style.width=ROOTW+'px'; root.style.top=(rootCy-rh/2)+'px';
+
+  const H=PAD*2+overallH;
+  map.style.width=totalW+'px'; map.style.height=H+'px';
+
+  // connectors
+  svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('class','links');
+  svg.setAttribute('viewBox',`0 0 ${totalW} ${H}`);
+  svg.setAttribute('preserveAspectRatio','none');
+  function path(x1,y1,x2,y2,color,w){
+    const mx=(x1+x2)/2;
+    const p=document.createElementNS(svgNS,'path');
+    p.setAttribute('d',`M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);
+    p.setAttribute('fill','none'); p.setAttribute('stroke',color);
+    p.setAttribute('stroke-width',w); p.setAttribute('stroke-linecap','round');
+    p.setAttribute('opacity','0.72'); svg.appendChild(p);
+  }
+  // right side
+  R.info.forEach(o=>{
+    path(rootX+ROOTW, rootCy, catX_r, o.nodeCy, o.c.hue, 2.4);
+    o.cys.forEach(ly=> path(catX_r+CATW, o.nodeCy, leafX_r, ly, o.c.hue, 1.5));
+  });
+  // left side (mirrored)
+  L.info.forEach(o=>{
+    path(rootX, rootCy, catX_l+CATW, o.nodeCy, o.c.hue, 2.4);
+    o.cys.forEach(ly=> path(catX_l, o.nodeCy, leafX_l+leafW, ly, o.c.hue, 1.5));
+  });
+  map.appendChild(svg);
+  map.classList.add('ready');
+}
+
+let rt=null;
+function schedule(){ cancelAnimationFrame(rt); rt=requestAnimationFrame(layout); }
+window.addEventListener('resize', ()=>{ clearTimeout(window.__d); window.__d=setTimeout(schedule,120); });
+requestAnimationFrame(()=>requestAnimationFrame(layout));
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+</script>
